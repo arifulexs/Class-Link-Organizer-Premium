@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Class Link Organizer — Premium</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#3b82f6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar" role="navigation" aria-label="Top Bar">
+    <button id="backBtn" class="btn secondary" title="Back" aria-label="Back" style="visibility: hidden;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"></path>
+        <path d="M12 19L5 12L12 5"></path>
+      </svg>
+    </button>
+    <div class="title-wrap">
+      <div class="title" id="pageTitle">
+        📚 Subjects
+        <span class="badge premium-badge">Premium</span>
+      </div>
+      <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb"></nav>
+    </div>
+    <div class="search" role="search">
+      <label for="searchInput" class="sr-only">Search input</label>
+      <input id="searchInput" placeholder="Search subjects, papers or topics..." aria-label="Search input" autocomplete="off" />
+    </div>
+  </header>
+  <main class="app" id="app">
+    <div id="contentArea" class="card-grid" aria-live="polite"></div>
+    <div id="loading" class="loading-spinner" aria-live="assertive" aria-busy="false"></div>
+  </main>
+  <div id="topicModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header" id="modalTitle">Add New Topic</div>
+      <form id="topicForm" autocomplete="off" novalidate>
+        <input type="hidden" id="topicId" />
+        <label for="topicTitle">Topic Title</label>
+        <input id="topicTitle" type="text" placeholder="e.g., Measurement" required />
+        <span class="error-message" id="topicTitleError"></span>
+        <label for="topicUrl">Class Link</label>
+        <input id="topicUrl" type="url" placeholder="e.g., https://meet.google.com/xyz" required pattern="https?://.+" />
+        <span class="error-message" id="topicUrlError"></span>
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn primary">Save Topic</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="toast-container"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // PWA Service Worker registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+
+    // Optional: PWA install prompt UI
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallButton();
+    });
+
+    function showInstallButton() {
+      let btn = document.createElement('button');
+      btn.textContent = "Install for Offline Use";
+      btn.className = "add-topic-btn";
+      btn.style.position = "fixed";
+      btn.style.bottom = "24px";
+      btn.style.right = "24px";
+      btn.style.zIndex = "3000";
+      document.body.appendChild(btn);
+      btn.onclick = function(){
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+              btn.remove();
+            }
+          });
+        }
+      };
+    }
+  </script>
+</body>
+</html>
